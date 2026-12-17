@@ -24,6 +24,8 @@ public sealed record LedgerMetricPointDto(DateTimeOffset BucketStartUtc, long Va
 /// <param name="ActiveMessages">Messages waiting to be processed.</param>
 /// <param name="DeadLetterMessages">Messages that failed and were moved to the dead-letter queue.</param>
 /// <param name="Status"><c>Pass</c>, <c>Warn</c> or <c>Fail</c>.</param>
+/// <param name="Abandoned">True when nothing has read the subscription for longer than the configured number of days.
+/// Its backlog is then reported as a warning, not a failure: it needs deleting, not scaling.</param>
 public sealed record LedgerSubscriptionDto(
     string Name,
     long ActiveMessages,
@@ -31,7 +33,8 @@ public sealed record LedgerSubscriptionDto(
     long TransferDeadLetterMessages,
     long TotalMessages,
     DateTimeOffset? LastAccessedUtc,
-    string Status);
+    string Status,
+    bool Abandoned = false);
 
 /// <summary>
 /// One Service Bus topic used by FlexForms.
@@ -43,6 +46,7 @@ public sealed record LedgerSubscriptionDto(
 /// <param name="PublishedSeries">Messages sent per hour for the last 24 hours, oldest first. Empty without metrics.</param>
 /// <param name="DeliveredSeries">Messages delivered per hour for the last 24 hours, oldest first. Empty without metrics.</param>
 /// <param name="Status"><c>Pass</c>, <c>Warn</c> or <c>Fail</c>: the worst of the topic and its subscriptions.</param>
+/// <param name="MaxSizeInBytes">The topic's size limit. When a topic is full, Service Bus refuses new messages.</param>
 public sealed record LedgerTopicDto(
     string Name,
     string? Purpose,
@@ -57,7 +61,8 @@ public sealed record LedgerTopicDto(
     IReadOnlyList<LedgerMetricPointDto> PublishedSeries,
     IReadOnlyList<LedgerMetricPointDto> DeliveredSeries,
     IReadOnlyList<LedgerSubscriptionDto> Subscriptions,
-    string Status);
+    string Status,
+    long? MaxSizeInBytes = null);
 
 /// <summary>
 /// Service Bus topics, their subscriptions' queue depths and, when Azure Monitor is set up, message throughput.

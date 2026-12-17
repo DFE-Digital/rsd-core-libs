@@ -371,3 +371,4 @@ FodyWeavers.xsd
 !/.idea/.idea.*/.idea
 /.idea/.idea.*/.idea/*
 !/.idea/.idea.*/.idea/runConfigurations
+/graphify-out

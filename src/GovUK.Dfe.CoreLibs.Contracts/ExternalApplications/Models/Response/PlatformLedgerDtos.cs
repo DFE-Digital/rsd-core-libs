@@ -124,6 +124,8 @@ public sealed record LedgerTenantDetailDto(
 /// <param name="TenantNames">Tenants stored in this database.</param>
 /// <param name="PendingOutboxMessages">Messages waiting in the transactional outbox, or null when unknown.</param>
 /// <param name="Error">Short, non-sensitive reason when <paramref name="Reachable"/> is false.</param>
+/// <param name="LastMigration">The newest EF migration applied to this database, or null when it could not be read.</param>
+/// <param name="PendingMigrations">Migrations the API has that this database has not applied. Above zero means the database is behind.</param>
 public sealed record LedgerDatabaseHealthDto(
     string Label,
     IReadOnlyList<string> TenantNames,
@@ -131,11 +133,14 @@ public sealed record LedgerDatabaseHealthDto(
     int? LatencyMs,
     int? PendingOutboxMessages,
     DateTimeOffset? OldestOutboxMessageUtc,
-    string? Error);
+    string? Error,
+    string? LastMigration = null,
+    int? PendingMigrations = null);
 
 /// <summary>
 /// Platform health strip: configuration catalogue state and each EA database.
 /// </summary>
+/// <param name="ContractsVersion">The version of GovUK.Dfe.CoreLibs.Contracts the API was built with, so the Ledger can compare it with Web's.</param>
 public sealed record LedgerPlatformHealthDto(
     DateTimeOffset GeneratedAtUtc,
     string Environment,
@@ -143,4 +148,5 @@ public sealed record LedgerPlatformHealthDto(
     string ConfigSource,
     DateTimeOffset? LastCatalogueRefreshUtc,
     int TenantCount,
-    IReadOnlyList<LedgerDatabaseHealthDto> Databases);
+    IReadOnlyList<LedgerDatabaseHealthDto> Databases,
+    string? ContractsVersion = null);

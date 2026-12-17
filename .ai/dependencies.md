@@ -6,7 +6,7 @@ FlexForms consumption (pins drift; exact versions per consumer on 2026-11-17 are
 
 | Package | api | web | prism | latest (nuget.org) |
 |---------|-----|-----|-------|--------------------|
-| Contracts | yes | yes | yes | 2.0.8 on 2026-12-16 (FlexForms api/web pin 2.0.8; the Ledger "Platform health" DTOs need 2.0.9) |
+| Contracts | yes | yes | yes | 2.0.10 for the Ledger maintenance DTOs (FlexForms api/web pin 2.0.10 once published; 2.0.9 before) |
 | Security | yes | yes | no | 2.0.2 |
 | Caching | yes | yes | no | 2.0.0 |
 | Http | yes | yes | no | 2.0.0 |
@@ -29,6 +29,8 @@ Test Authentication authenticator app DTOs (`VerifyTestAuthAuthenticatorCodeRequ
 Ledger platform dashboard DTOs (`PlatformLedgerDtos.cs`: `LedgerOverviewDto`, `LedgerTenantsDto`, `LedgerTenantSummaryDto`, `LedgerTenantDetailDto`, `LedgerPlatformHealthDto` and their parts) were added for 2.0.8. They are additive and read-only. Consumers that must bump: flexforms-api (Domain + Api.Client, then republish the client), then flexforms-web. Prism does not read them.
 
 Ledger "Platform health" and per-tenant reporting export DTOs (`PlatformLedgerMonitoringDtos.cs`: `LedgerMessagingDto`, `LedgerServicesDto`, `LedgerConfigChangesDto`, `LedgerExceptionsDto`, `LedgerTenantExportDto` and their parts) were added for 2.0.9. Additive and read-only. Same bump order: flexforms-api (Domain + Api.Client, republish the client), then flexforms-web. Prism does not read them.
+
+Ledger maintenance DTOs (`PlatformLedgerMaintenanceDtos.cs`: dead letters, Prism freshness, scanning, expiries, sign-ins, per-tenant errors) and optional new members on existing ones (`LedgerSubscriptionDto.Abandoned`, `LedgerTopicDto.MaxSizeInBytes`, `LedgerDatabaseHealthDto.LastMigration`/`PendingMigrations`, `LedgerPlatformHealthDto.ContractsVersion`) are for 2.0.10. All additive with defaults, so a 2.0.9 consumer keeps working. Bump order: flexforms-api (Domain + Api.Client 0.0.65, republish the client), then flexforms-web. Prism does not read them.
 
 `UserAuthorizationDto.InviteScopedApplicationKeys` carries contributor-invite scope markers through GetMyPermissions / claim reconstruction (Web and Entra app-only providers). Any client that rebuilds claims from this DTO must re-emit each key as a `ContributorInvite:{id}:Scope` permission claim. Consumers that must bump: flexforms-api (Domain + Api.Client), then flexforms-web.
 
