@@ -247,3 +247,32 @@ public sealed record LedgerTenantErrorsDto(
     IReadOnlyList<LedgerTenantErrorsRowDto> Tenants,
     IReadOnlyList<LedgerSlowOperationDto> SlowOperations,
     long UntaggedRequests);
+
+/// <summary>
+/// One Application Insights resource the Ledger reads, so a signed-in SuperAdmin's browser can read it
+/// with their own Azure account. Resource ids are not secrets; never put keys or connection strings here.
+/// </summary>
+/// <param name="Name">Display name, for example <c>flexforms-api</c>.</param>
+/// <param name="ResourceId">ARM id of the Application Insights component.</param>
+public sealed record LedgerTelemetryResourceDto(string Name, string ResourceId);
+
+/// <summary>
+/// A service on the Services panel and the Application Insights role whose last hour it shows.
+/// </summary>
+public sealed record LedgerServiceRoleDto(string Key, string Name, string? RoleName);
+
+/// <summary>
+/// What the Ledger's Azure reads point at. The page uses it to run the same reads as the signed-in
+/// SuperAdmin instead of as the API's identity.
+/// </summary>
+/// <param name="ApplicationInsights">Resources in configured order. The first is the API's own.</param>
+/// <param name="ServiceBusResourceId">ARM id of the Service Bus namespace for Azure Monitor metrics, when set.</param>
+/// <param name="Services">Each service's Application Insights role, when set.</param>
+/// <param name="Topics">The Service Bus topics the Ledger watches.</param>
+/// <param name="PortalBaseUrl">Azure Portal base address for links.</param>
+public sealed record LedgerMonitoringTargetsDto(
+    IReadOnlyList<LedgerTelemetryResourceDto> ApplicationInsights,
+    string? ServiceBusResourceId,
+    IReadOnlyList<LedgerServiceRoleDto> Services,
+    IReadOnlyList<string> Topics,
+    string PortalBaseUrl);
